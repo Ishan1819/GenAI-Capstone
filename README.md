@@ -37,7 +37,7 @@ All commands run from `backend/`. Every test and experiment works on a **fresh t
 | Same tests against the hosted LLM from `.env`, as described in the report | `LIVE_LLM=1 python -m pytest -v` | Section 6.1 |
 | Automated RAG evaluation: hit rate, answered rate, faithfulness, relevance, RAGAS context precision / recall, generation time | `python -m scripts.evaluate` | Tables 6.3, 7.1, 7.2 |
 | Ablation study: θd ∈ {0.50, 0.65, 0.80} with k = 4, and k = 6 | `python -m scripts.evaluate --sweep` | Table 7.3 |
-| Plain vs metadata-filtered retrieval on 10 multi-constraint questions | `python -m scripts.compare_retrieval` | Table 7.4 |
+| Plain vs metadata-filtered retrieval on 10 multi-constraint questions | `python -m scripts.compare_retrieval` | Table 7.5 |
 | Second judge (e.g. local qwen2.5:3b) | `python -m scripts.evaluate --judge-model qwen2.5:3b --tag judge2` | Section 6.2 |
 | Judge–human agreement (Cohen's κ, Spearman's ρ) | fill `data/eval/labels_<tag>.csv`, then `python -m scripts.human_validation data/eval/labels_<tag>.csv [--judge2 data/eval/results_judge2.json]` | Sections 6.2, 7.6 |
 

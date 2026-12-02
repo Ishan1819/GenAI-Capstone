@@ -1,5 +1,5 @@
 """Plain vector RAG vs metadata-filtered RAG on multi-constraint member questions (report, Section 7.7,
-Table 7.4).
+Table 7.5).
 
 Run from backend/ (after build_kb + generate_demo_data):
     python -m scripts.compare_retrieval                 # 10 questions: 6 domain+chapter+level, 4 domain+level+interest
@@ -142,7 +142,7 @@ def report(rows: list[dict], k: int, tau: float) -> str:
         return metrics.pct(sum(r[name]["truth_in_context"] for r in rows) / len(rows)) if rows else "n/a"
 
     return "\n".join([
-        "# Plain vs metadata-filtered retrieval (Table 7.4)", "",
+        "# Plain vs metadata-filtered retrieval (Table 7.5)", "",
         f"- Generator: `{config.LLM_MODEL}`; k = {k}; tau = {tau:.2f}", "",
         "| Measure | Vector-only RAG | Metadata-filtered RAG |", "|---|---|---|",
         f"| Questions answered with exactly the correct members | {score('plain')} | {score('filtered')} |",
