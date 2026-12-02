@@ -32,6 +32,8 @@ class SearchRequest(BaseModel):
     chapter: str | None = None
     level: str | None = None
     upcoming: bool = False
+    date_from: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    date_to: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
 
 
 class SessionPlanRequest(BaseModel):

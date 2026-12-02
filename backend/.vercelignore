@@ -1,0 +1,10 @@
+# Deployed by `vercel deploy` from backend/. data/ and models/ ARE deployed (the knowledge base and the bundled
+# embedding model); secrets, tests and local state are not.
+.env
+.venv/
+__pycache__/
+*.pyc
+tests/
+data/eval/
+data/app.db
+pytest.ini

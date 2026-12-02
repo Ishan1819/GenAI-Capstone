@@ -1,0 +1,5 @@
+# Local development, tests and evaluation: everything in requirements.txt plus Sentence-Transformers and pytest.
+-r requirements.txt
+sentence-transformers
+pytest
+httpx

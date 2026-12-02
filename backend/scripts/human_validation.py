@@ -1,4 +1,4 @@
-"""Judge-human agreement (paper, Section 5.7 and Table 7 "Judge-human agreement").
+"""Judge-human agreement (report, Sections 6.2 / 7.6 and Table 7.2 "Judge-human agreement").
 
 Step 1  python -m scripts.evaluate                      -> writes data/eval/labels_<tag>.csv (one row per accepted answer)
 Step 2  Two authors fill human1_* and human2_* columns INDEPENDENTLY, using the judge's rubric

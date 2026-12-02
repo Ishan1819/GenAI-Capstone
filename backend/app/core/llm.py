@@ -3,7 +3,7 @@ import re
 import threading
 import time
 
-from openai import APIConnectionError, APIError, AuthenticationError, OpenAI, RateLimitError
+from openai import APIConnectionError, APIError, AuthenticationError, BadRequestError, OpenAI, RateLimitError
 
 from app.core import config
 
@@ -15,6 +15,7 @@ class LLMAuthError(RuntimeError):
 _clients: dict[tuple[str, str], OpenAI] = {}
 _lock = threading.Lock()
 _last_call = 0.0
+_no_json_mode: set[str] = set()  # providers that rejected response_format=json_object
 
 
 def _get_client(base_url: str | None = None, api_key: str | None = None) -> OpenAI:
@@ -54,13 +55,22 @@ def chat(messages: list[dict], temperature: float = 0.2, max_tokens: int = 4000,
     # a low reasoning effort keeps room for the reply.
     if config.LLM_REASONING_EFFORT:
         params["extra_body"] = {"reasoning_effort": config.LLM_REASONING_EFFORT}
-    if json_mode and config.LLM_JSON_MODE:
+    provider = base_url or config.LLM_BASE_URL
+    if json_mode and config.LLM_JSON_MODE and provider not in _no_json_mode:
         params["response_format"] = {"type": "json_object"}
     delay, last_problem = 5.0, "unknown"
     for attempt in range(retries):
         _throttle()
         try:
-            resp = _get_client(base_url, api_key).chat.completions.create(**params)
+            try:
+                resp = _get_client(base_url, api_key).chat.completions.create(**params)
+            except BadRequestError:
+                if "response_format" not in params:
+                    raise
+                # Provider or model rejects strict JSON mode: remember that and fall back to prompt-only JSON
+                _no_json_mode.add(provider)
+                params.pop("response_format")
+                resp = _get_client(base_url, api_key).chat.completions.create(**params)
             choice = resp.choices[0]
             text = (choice.message.content or "").strip()
             if text:

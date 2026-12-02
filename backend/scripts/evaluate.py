@@ -1,4 +1,4 @@
-"""Automated RAG evaluation (paper, Sections 4.6 (ii)+(iv), 5.3, 5.5, 5.6 and Tables 9 and 11).
+"""Automated RAG evaluation (report, Sections 6.2-6.3 and 7.2-7.5; Tables 6.3, 7.1, 7.2 and 7.3).
 
 Run from backend/ (after build_kb + generate_demo_data):
     python -m scripts.evaluate                      # default config k=4, tau=0.65, 20 questions
@@ -11,9 +11,9 @@ Protocol
 1. Question set (RAGAS-style, no gold answers): an LLM writes one question for each of N randomly sampled web chunks
    (fixed seed), phrased so only that chunk answers it; the chunk is the gold label. Saved to data/eval/questions.json
    and reused (edit it by hand to curate; --regen to rebuild).
-2. Every question goes through the FULL chatbot pipeline (condense -> retrieve Eq. (2) -> generate -> guardrail Eq. (3)),
-   in a fresh session, on a fresh copy of the vector store and SQLite logs (Section 4.7).
-3. Metrics: retrieval hit rate and answered rate (Eq. (5), deterministic); faithfulness 0/1 and relevance 1-5 by the
+2. Every question goes through the FULL chatbot pipeline (condense -> retrieve Eq. (4.1) -> generate -> guardrail Eq. (4.2)),
+   in a fresh session, on a fresh copy of the vector store and SQLite logs (Section 6.2).
+3. Metrics: retrieval hit rate and answered rate (Eq. (7.1), deterministic); faithfulness 0/1 and relevance 1-5 by the
    LLM judge over answered questions; RAGAS context precision and context recall; answer-generation wall-clock time.
 
 Outputs in data/eval/: results_<tag>.json (one row per question and config), report_<tag>.md, labels_<tag>.csv
@@ -22,7 +22,7 @@ Outputs in data/eval/: results_<tag>.json (one row per question and config), rep
 import argparse
 import sys
 
-# Section 4.7: isolate BEFORE any app module reads DATA_DIR
+# Section 6.2: isolate BEFORE any app module reads DATA_DIR
 if "--live" not in sys.argv:
     from app.core.isolation import use_fresh_copy
 
@@ -39,7 +39,7 @@ from app.evaluation import judge, metrics  # noqa: E402
 from app.rag import chat  # noqa: E402
 
 Q_FILE = config.EVAL_DIR / "questions.json"
-SWEEP = [(4, 0.50), (4, 0.65), (4, 0.80), (6, 0.65)]  # Table 6 "configurations compared"
+SWEEP = [(4, 0.50), (4, 0.65), (4, 0.80), (6, 0.65)]  # Table 6.2 "configurations compared"
 
 QGEN_SYSTEM = ('Write ONE question that can be answered only from this passage of the ISDIC community website. '
                'It must be specific to the passage (names, numbers, programme details), sound like a real member '
@@ -141,7 +141,7 @@ def run_config(questions: list[dict], k: int, tau: float, judge_model: str | Non
         context = chat.format_context(r) if r["contexts"] else ""
         chunks = [c["text"] for c in r["contexts"]]
         tasks = []
-        if reply["answered"]:  # judge-assigned scores are over answered questions only (Table 7)
+        if reply["answered"]:  # judge-assigned scores are over answered questions only (Table 7.2)
             tasks.append(("answer", lambda: judge.judge_answer(q["question"], context, reply["answer"], model=judge_model)))
         if ragas:
             tasks.append(("context precision", lambda: judge.context_precision(q["question"], chunks, model=judge_model)))
@@ -184,7 +184,7 @@ def report(results: dict, tag: str, judge_model: str | None) -> str:
              f"- Generator: `{config.LLM_MODEL}` via `{config.LLM_BASE_URL}`",
              f"- Judge: `{judge_name(judge_model)}`",
              f"- Questions: {next(iter(results.values()))['n'] if results else 0}", "",
-             "## Table 9 / sensitivity analysis", "",
+             "## Tables 7.1 and 7.3 / ablation study", "",
              "| Configuration | Retrieval hit rate | Answered rate | Faithfulness | Relevance (1-5) |",
              "|---|---|---|---|---|"]
     for name, s in results.items():
@@ -196,7 +196,7 @@ def report(results: dict, tag: str, judge_model: str | None) -> str:
     for name, s in results.items():
         lines.append(f"| {name} | {m.num(s['faithfulness_score'])} | {m.num(s['context_precision'])} | "
                      f"{m.num(s['context_recall'])} | {s['n_judged']} |")
-    lines += ["", "## Refusals and response time (Table 11)", "",
+    lines += ["", "## Refusals and response time (Table 6.3)", "",
               "| Configuration | Refused: no chunk within tau | Refused: not traceable | Mean answer generation time |",
               "|---|---|---|---|"]
     for name, s in results.items():
@@ -206,7 +206,7 @@ def report(results: dict, tag: str, judge_model: str | None) -> str:
 
 
 def write_label_sheet(rows: list[dict], path) -> None:
-    """Blank sheet for two human annotators (Section 5.7): one row per accepted answer."""
+    """Blank sheet for two human annotators (Section 6.2): one row per accepted answer."""
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["id", "k", "tau", "question", "answer", "judge_faithfulness", "judge_relevance",

@@ -14,10 +14,10 @@ import Quiz from "./components/Quiz.jsx";
 import Projects from "./components/Projects.jsx";
 import AdminApp from "./admin/AdminApp.jsx";
 
-function Tool({ eyebrow, title, intro, children }) {
+function Tool({ section, title, intro, children }) {
   return (
     <>
-      <PageHeader eyebrow={eyebrow} title={title}>{intro}</PageHeader>
+      <PageHeader section={section} title={title}>{intro}</PageHeader>
       <div className="container section tool-page">{children}</div>
     </>
   );
@@ -28,43 +28,43 @@ function Page({ path, params }) {
   switch (path) {
     case "/assistant":
       return (
-        <Tool eyebrow="AI assistant" title="Ask ISDIC" intro="Answers come only from ISDIC's own content, with sources. If it doesn't know, it says so and forwards the question to the team.">
+        <Tool section="Assistant" title="Ask ISDIC" intro="Answers come only from ISDIC's own pages and records. If the sources don't cover your question, it says so and passes it to the ISDIC team.">
           <Chat key={params.get("q") || ""} initialQuestion={params.get("q") || ""} />
         </Tool>
       );
     case "/search":
       return (
-        <Tool eyebrow="Module 2" title="Community search" intro="Search members, events and pages in plain language. Filters are picked up from what you type, or set them yourself.">
+        <Tool section="Search" title="Community search" intro="Describe what you're looking for in your own words. Domain, chapter, level and dates are picked up from what you type, or set them below.">
           <Search />
         </Tool>
       );
     case "/path":
       return (
-        <Tool eyebrow="Learning path" title="Build your roadmap" intro="Tell us your goal and what you already know. The roadmap follows the curriculum's prerequisites and skips what you've covered.">
+        <Tool section="Learn" title="Build your roadmap" intro="Tell us your goal and what you already know. The roadmap follows the curriculum's prerequisites and skips what you've covered.">
           <LearningPath initialDomain={params.get("domain") || ""} />
         </Tool>
       );
     case "/resume":
       return (
-        <Tool eyebrow="Resume check" title="Where do you fit?" intro="Upload a PDF or text resume to see your best-fit domain and level, and the skills to build next. It is analysed in memory and not stored.">
+        <Tool section="Learn" title="Where do you fit?" intro="Upload a PDF or text resume to see your best-fit domain and level, and the skills to build next. It is analysed in memory and not stored.">
           <ResumeCheck />
         </Tool>
       );
     case "/for-you":
       return (
-        <Tool eyebrow="Module 3" title="Recommended for you" intro="People, events and curriculum suggested from your profile, each with the reason it was picked. Demo mode uses fictional members.">
+        <Tool section="For you" title="Recommended for you" intro="People, events and curriculum suggested from your profile, each with the reason it was picked. The members here are fictional demo profiles.">
           <Recommend />
         </Tool>
       );
     case "/quiz":
       return (
-        <Tool eyebrow="Skill quiz" title="How ready are you?" intro="Five questions written from the curriculum of your domain and level. See what you know, and what to review before the next level.">
+        <Tool section="Learn" title="How ready are you?" intro="Five questions written from the curriculum of your domain and level. See what you know, and what to review before the next level.">
           <Quiz initialDomain={params.get("domain") || ""} />
         </Tool>
       );
     case "/projects":
       return (
-        <Tool eyebrow="Project ideas" title="Build something worth showing" intro="ISDIC's tracks end in a public portfolio. Get project ideas that use your track's tools, fit your level and match what you care about.">
+        <Tool section="Learn" title="Build something worth showing" intro="ISDIC's tracks end in a public portfolio. Get project ideas that use your track's tools, fit your level and match what you care about.">
           <Projects initialDomain={params.get("domain") || ""} />
         </Tool>
       );

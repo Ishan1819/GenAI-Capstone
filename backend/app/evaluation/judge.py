@@ -1,7 +1,7 @@
-"""LLM-as-a-judge (paper, Sections 4.6 and 5.7) and RAGAS-style metrics [Es et al., EACL 2024].
+"""LLM-as-a-judge (report, Sections 6.2 and 7.5) and RAGAS-style metrics [Es et al., EACL 2024].
 
 The judge can run on a different provider than the generator (JUDGE_BASE_URL / JUDGE_API_KEY / JUDGE_MODEL in .env,
-or --judge-model), e.g. generate with local qwen2.5:3b and judge with gpt-oss-20b on Groq, as in the paper.
+or --judge-model), e.g. generate with local qwen2.5:3b and judge with gpt-oss-20b on Groq, as in the report.
 
 Prompts ask for reasoning FIRST and use word labels ("yes"/"no", "fully"/"partially"...) instead of numbers, because
 small models otherwise copy the example JSON verbatim (e.g. always returning faithfulness 0, relevance 1).

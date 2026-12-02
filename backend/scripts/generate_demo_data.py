@@ -1,7 +1,11 @@
 """Generate fictional demo members and events, then load them into ChromaDB.
 
-Run from backend/:  python -m scripts.generate_demo_data [--members 72] [--seed 42]
+Run from backend/:  python -m scripts.generate_demo_data [--members 72] [--seed 42] [--today YYYY-MM-DD]
 All people and colleges are made up. Re-running replaces the previous demo data.
+
+Reproducibility (report Sections 6.2 and 7.6): with the same seed, every record (names, domains, chapters, levels,
+skills, interests, attended events) is identical on every run. Only the event dates move, because they are placed
+relative to the generation day so that some events are always upcoming; pass --today to pin them as well.
 """
 import argparse
 import json
@@ -39,21 +43,22 @@ FLAGSHIP = {"Cybersecurity": "CyberShield CTF", "AI and ML": "GenAI Summit",
             "Cloud and DevOps": "CloudOps Con", "Software Development": "DevFest Build-a-thon"}
 
 
-def make_events(rng: random.Random) -> list[dict]:
-    today, events = date.today(), []
+def make_events(rng: random.Random, today: date) -> list[dict]:
+    events = []
     for domain, info in community.DOMAINS.items():
         specs = [(rng.choice(list(EVENT_TYPES)), None) for _ in range(7)] + [("Flagship Event", FLAGSHIP[domain])]
         for etype, fixed_name in specs:
             chapter = "Pune" if fixed_name else rng.choice(list(COLLEGES))
             skills = rng.sample(info["skills"], 3)
             level = "Intermediate" if fixed_name else rng.choices(community.LEVELS, [0.45, 0.35, 0.2])[0]
-            day = today + timedelta(days=rng.randint(-150, 150))
+            offset = rng.randint(-150, 150)  # days from the generation day; < 0 means the event already happened
+            day = today + timedelta(days=offset)
             name = fixed_name or f"{skills[0]} & {skills[1]} {etype} ({chapter})"
             desc, mode = EVENT_TYPES.get(etype, ("The domain's yearly flagship event with talks, competitions and demos.", "In-person"))
-            events.append({"name": f"{name} {day.year}" if fixed_name else name, "type": etype, "domain": domain,
+            events.append({"name": name, "type": etype, "domain": domain,
                            "chapter": chapter, "level": level, "date": day.isoformat(), "mode": mode,
-                           "skills": skills, "description": desc})
-    events.sort(key=lambda e: e["date"])
+                           "skills": skills, "description": desc, "_offset": offset})
+    events.sort(key=lambda e: (e["_offset"], e["name"]))
     for i, e in enumerate(events, 1):
         e["id"] = f"E{i:03d}"
     return events
@@ -61,7 +66,8 @@ def make_events(rng: random.Random) -> list[dict]:
 
 def make_members(rng: random.Random, n: int, events: list[dict]) -> list[dict]:
     names = rng.sample([f"{f} {l}" for f in FIRST for l in LAST], n)
-    past = [e for e in events if not community.is_upcoming(e)]
+    # decided by the generated offset, not by the calendar, so the random stream never depends on the run date
+    past = [e for e in events if e["_offset"] < 0]
     members = []
     for i, name in enumerate(names, 1):
         domain = rng.choice(list(community.DOMAINS))
@@ -90,11 +96,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--members", type=int, default=72)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--today", type=date.fromisoformat, default=date.today(),
+                    help="generation day the event dates are placed around (default: today)")
     args = ap.parse_args()
 
     rng = random.Random(args.seed)
-    events = make_events(rng)
+    events = make_events(rng, args.today)
     members = make_members(rng, args.members, events)
+    for e in events:
+        del e["_offset"]
     config.DEMO_DIR.mkdir(parents=True, exist_ok=True)
     (config.DEMO_DIR / "events.json").write_text(json.dumps(events, indent=2), "utf-8")
     (config.DEMO_DIR / "members.json").write_text(json.dumps(members, indent=2), "utf-8")

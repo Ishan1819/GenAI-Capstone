@@ -14,7 +14,7 @@ def search_filters():
 
 @router.post("/search")
 def search_endpoint(req: SearchRequest):
-    overrides = req.model_dump(include={"entity_type", "domain", "chapter", "level", "upcoming"})
+    overrides = req.model_dump(include={"entity_type", "domain", "chapter", "level", "upcoming", "date_from", "date_to"})
     if not req.upcoming:
         overrides.pop("upcoming")  # an unticked box shouldn't cancel "upcoming" parsed from the text
     return search.search(req.query, overrides)
