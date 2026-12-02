@@ -1,4 +1,4 @@
-"""Sixteen functional and edge-case tests, TC01-TC16 (paper, Table 8). Run from backend/:  python -m pytest -v"""
+"""Sixteen functional and edge-case tests, TC01-TC16 (report, Table 6.1). Run from backend/:  python -m pytest -v"""
 import json
 
 import pytest
@@ -14,7 +14,7 @@ def test_TC01_chatbot_grounded_answer_with_citation(client, fake_llm):
     assert r.status_code == 200
     body = r.json()
     assert body["answered"] is True
-    assert body["sources"], "a grounded answer must cite at least one retrieved source (Eq. 3)"
+    assert body["sources"], "a grounded answer must cite at least one retrieved source (Eq. 4.2)"
     assert any(f"[{s['n']}]" in body["answer"] for s in body["sources"])
 
 

@@ -1,4 +1,4 @@
-"""Unit tests for the evaluation maths (Eq. (5), RAGAS context precision, Cohen's kappa, Spearman's rho)."""
+"""Unit tests for the evaluation maths (Eq. (7.1), RAGAS context precision, Cohen's kappa, Spearman's rho)."""
 import pytest
 
 from app.evaluation import metrics
@@ -45,7 +45,7 @@ def test_spearman_rho():
 
 
 def test_guardrail_word_overlap_credit():
-    """Eq. (3) fallback: an uncited grounded answer is credited to a top-2 source with >= 35% content-word overlap."""
+    """Eq. (4.2) fallback: an uncited grounded answer is credited to a top-2 source with >= 35% content-word overlap."""
     ctx = [{"text": "The Cloud and DevOps track covers Linux, Docker, Kubernetes and Terraform."},
            {"text": "Chapters run in Pune and Mumbai."}]
     assert _supporting("The track covers Docker, Kubernetes and Terraform.", ctx) == [1]

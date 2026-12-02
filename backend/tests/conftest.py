@@ -1,10 +1,14 @@
-"""Shared fixtures for the functional tests (paper, Section 5.2, Table 8).
+"""Shared fixtures for the functional tests (report, Section 6.1, Table 6.1).
 
 - The whole session runs on a FRESH COPY of backend/data (vector store, demo records, scraped pages) with an EMPTY
-  SQLite log/queue, so the tests never touch live data (Section 4.7).
+  SQLite log/queue, so the tests never touch live data (Section 6.2).
 - Retrieval, ChromaDB and the MiniLM embeddings are REAL.
-- The LLM is replaced by a deterministic fake that follows each prompt's contract, so the tests are fast, offline and
-  repeatable. TC15 is the exception: it talks to a real, unreachable endpoint.
+- LLM, two modes:
+    python -m pytest -v                  deterministic fake that follows each prompt's contract (fast, offline, repeatable)
+    LIVE_LLM=1 python -m pytest -v       the configured hosted LLM from .env, as in the report (Section 6.1); the fake is
+                                         kept only where a test must force a behaviour (TC06 out-of-vocabulary parser
+                                         output, TC08 LLM outage)
+  TC15 always talks to a real, unreachable endpoint.
 
 Prerequisites: build_kb and generate_demo_data have been run once (backend/data exists) and the embedding model is
 cached locally.
@@ -105,10 +109,33 @@ class FakeLLM:
         return "{}"
 
 
+LIVE = os.getenv("LIVE_LLM") == "1"
+
+
+class LiveLLM(FakeLLM):
+    """Calls the real LLM, but still records calls and honours the forced behaviours some tests need."""
+
+    def __init__(self, real):
+        super().__init__()
+        self.real = real
+
+    def __call__(self, messages, **kwargs) -> str:
+        import json
+
+        system = messages[0]["content"] if messages and messages[0]["role"] == "system" else ""
+        kind = self.kind(system)
+        self.calls.append({"kind": kind, "user": messages[-1]["content"]})
+        if kind in self.fail_on:
+            raise RuntimeError("LLM gave no answer after 4 tries (simulated outage)")
+        if kind == "search" and self.search_reply is not None:
+            return json.dumps(self.search_reply)
+        return self.real(messages, **kwargs)
+
+
 @pytest.fixture
 def fake_llm(monkeypatch):
-    fake = FakeLLM()
-    monkeypatch.setattr(llm, "chat", fake)  # chat_json calls llm.chat, so JSON prompts are faked too
+    fake = LiveLLM(llm.chat) if LIVE else FakeLLM()
+    monkeypatch.setattr(llm, "chat", fake)  # chat_json calls llm.chat, so JSON prompts go through it too
     return fake
 
 

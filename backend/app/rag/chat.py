@@ -29,7 +29,7 @@ def condense(question: str, history: list[dict]) -> str:
     words = re.findall(r"[a-z']+", question.lower())
     if not history or (len(words) >= 6 and not set(words) & _REFERENCE_WORDS):
         return question  # already standalone: skip an LLM call
-    convo = "\n".join(f"{m['role']}: {m['content'][:400]}" for m in history[-6:])
+    convo = "\n".join(f"{m['role']}: {m['content'][:400]}" for m in history[-2 * config.MEMORY_TURNS:])
     try:
         out = llm.chat([
             {"role": "system", "content": "Rewrite the user's last message as one standalone question, "
@@ -66,9 +66,10 @@ def _supporting(answer: str, contexts: list[dict], min_overlap: float = 0.35) ->
 
 
 def generate(question: str, r: dict, history: list[dict] | None = None) -> dict:
-    """Grounded generation + guardrail. 'answered' is False when the answer can't be traced to sources."""
+    """Grounded generation + guardrail, Eq. (4.2). 'answered' is False when the answer can't be traced to sources."""
     msgs = [{"role": "system", "content": SYSTEM}]
-    msgs += [{"role": m["role"], "content": m["content"][:600]} for m in (history or [])[-4:]]
+    # last MEMORY_TURNS turns (user + assistant message each), report Table 5.1
+    msgs += [{"role": m["role"], "content": m["content"][:600]} for m in (history or [])[-2 * config.MEMORY_TURNS:]]
     msgs.append({"role": "user", "content": f"{format_context(r)}\n\nQUESTION: {question}"})
     out = llm.chat_json(msgs, max_tokens=600)
 
@@ -84,7 +85,7 @@ def generate(question: str, r: dict, history: list[dict] | None = None) -> dict:
 
 
 def retrieve_for(question: str) -> dict:
-    """Eq. (2): a member/event question with domain, chapter, level or date constraints gets the metadata filter;
+    """Eq. (4.1): a member/event question with domain, chapter, level or date constraints gets the metadata filter;
     everything else uses the default retrieval (k = CHAT_K, member profiles left out)."""
     f = retrieval.filters_for(question)
     if f:
@@ -120,5 +121,5 @@ def answer(session_id: str, message: str, trace: dict | None = None, retriever=N
         "followups": gen["followups"] if ok else [],
     }
     history += [{"role": "user", "content": message}, {"role": "assistant", "content": reply["answer"]}]
-    del history[:-12]
+    del history[:-2 * config.MEMORY_TURNS]
     return reply

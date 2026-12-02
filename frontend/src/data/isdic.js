@@ -14,7 +14,7 @@ export const DOMAINS = [
     id: "cyber",
     name: "Cybersecurity",
     community: "Cybersecurity Community",
-    color: "#a4443a",
+    color: "#c2452d",
     tagline:
       "Hands-on attack and defence practice, not textbook theory. Every session ends with a student having done something real: solved a flag, exploited a vulnerability, or secured a system.",
     highlights: ["Ethical Hacking", "CTF Competitions", "Threat Labs", "Security Fundamentals"],
@@ -40,7 +40,7 @@ export const DOMAINS = [
     id: "aiml",
     name: "AI and ML",
     community: "AI, ML & Data Science",
-    color: "#7a5a86",
+    color: "#7c4dbc",
     tagline:
       "Move from “I've used ChatGPT” to “I built and deployed a model.” Every session runs real code in Google Colab, building a portfolio recruiters can see and test.",
     highlights: ["ML Bootcamps", "LLM & Gen AI", "Data Analytics", "AI Projects"],
@@ -66,7 +66,7 @@ export const DOMAINS = [
     id: "cloud",
     name: "Cloud and DevOps",
     community: "Cloud & DevOps Community",
-    color: "#3b6680",
+    color: "#1e7bb8",
     tagline:
       "Cloud fundamentals through to CI/CD pipelines, preparing students for the infrastructure that actually runs modern software teams. Students deploy, not watch.",
     highlights: ["Cloud Fundamentals", "CI/CD Pipelines", "Deployment Labs", "Infrastructure as Code"],
@@ -92,7 +92,7 @@ export const DOMAINS = [
     id: "dev",
     name: "Software Development",
     community: "Developer Community",
-    color: "#4f7a45",
+    color: "#2f8f5b",
     tagline:
       "Hackathons, open-source contribution and full-stack bootcamps. Where coders become builders, and builders become engineers others want to hire.",
     highlights: ["Hackathons", "Open Source", "System Design", "Full-Stack"],

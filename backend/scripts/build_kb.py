@@ -8,14 +8,14 @@ import json
 
 from app.core import config
 from app.database import vectorstore
-from app.knowledge.chunking import make_chunks
+from app.knowledge.chunking import make_chunks, strip_boilerplate
 
 
 def main() -> None:
     if not config.RAW_PAGES.exists():
         raise SystemExit("No scraped data. Run `python -m scripts.scrape` first.")
     pages = [json.loads(l) for l in config.RAW_PAGES.read_text("utf-8").splitlines() if l.strip()]
-    chunks = make_chunks(pages)
+    chunks = make_chunks(strip_boilerplate(pages))  # site navigation/footer removed first
     print(f"{len(pages)} pages -> {len(chunks)} chunks")
 
     vectorstore.delete_where({"source": "web"})  # drop chunks of pages that no longer exist

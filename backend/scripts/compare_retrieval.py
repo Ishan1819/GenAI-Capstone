@@ -1,5 +1,5 @@
-"""Plain vector RAG vs metadata-filtered RAG on multi-constraint member questions (paper, Section 4.6 (iii),
-Section 5.4, Table 10, Figure 7(b)). Answers RQ2.
+"""Plain vector RAG vs metadata-filtered RAG on multi-constraint member questions (report, Section 7.7,
+Table 7.5).
 
 Run from backend/ (after build_kb + generate_demo_data):
     python -m scripts.compare_retrieval                 # 10 questions: 6 domain+chapter+level, 4 domain+level+interest
@@ -10,7 +10,7 @@ Protocol
   (no LLM, no judgement). Only combinations with 1..k members are used, so a perfect retriever could fit them all in k.
 - Both strategies retrieve k chunks for the same question and use the SAME generator prompt:
     plain     similarity over ALL chunks (web, faq, member, event), no attribute predicate
-    filtered  the question's domain / chapter / level, parsed by the search module's rules, become phi in Eq. (2)
+    filtered  the question's domain / chapter / level, parsed by the search module's rules, become phi in Eq. (4.1)
               (interest is NOT a filter field: it stays in the text and is left to similarity)
 - An answer is correct only if the set of members it names equals the true set exactly (exact-set accuracy).
 
@@ -142,7 +142,7 @@ def report(rows: list[dict], k: int, tau: float) -> str:
         return metrics.pct(sum(r[name]["truth_in_context"] for r in rows) / len(rows)) if rows else "n/a"
 
     return "\n".join([
-        "# Plain vs metadata-filtered retrieval (Table 10)", "",
+        "# Plain vs metadata-filtered retrieval (Table 7.5)", "",
         f"- Generator: `{config.LLM_MODEL}`; k = {k}; tau = {tau:.2f}", "",
         "| Measure | Vector-only RAG | Metadata-filtered RAG |", "|---|---|---|",
         f"| Questions answered with exactly the correct members | {score('plain')} | {score('filtered')} |",

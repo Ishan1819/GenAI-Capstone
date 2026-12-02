@@ -1,9 +1,9 @@
-"""Deterministic validation metrics (paper, Section 3.3 Eq. (5) and Table 7). No LLM calls here.
+"""Deterministic validation metrics (report, Eq. (7.1) and Table 7.2). No LLM calls here.
 
-- hit_rate, answered_rate      Eq. (5)
-- exact_set_match              multi-constraint questions (Table 10)
+- hit_rate, answered_rate      Eq. (7.1)
+- exact_set_match              multi-constraint questions (Table 7.5)
 - average_precision            RAGAS context precision from per-chunk relevance verdicts
-- cohen_kappa, spearman_rho    judge-human agreement (Section 5.7)
+- cohen_kappa, spearman_rho    judge-human agreement (Sections 6.2, 7.6)
 """
 from __future__ import annotations
 

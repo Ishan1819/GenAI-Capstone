@@ -1,24 +1,46 @@
 import { useState } from "react";
 import {
-  ArrowRight, Bot, Brain, Building2, CalendarDays, Cloud, Code, ExternalLink, FileText, Hammer, ListChecks, MapPin,
-  Route, Search, Send, Shield, Users,
+  Bot, Brain, Cloud, Code, ExternalLink, FileText, Hammer, ListChecks, MapPin, Route, Search, Send, Shield, Users,
 } from "lucide-react";
-import { CHAPTERS, DOMAINS, LEADERS, MODEL_STEPS, QUARTERS, SITE, STATS, WHY } from "../data/isdic.js";
+import { CHAPTERS, DOMAINS, LEADERS, MODEL_STEPS, QUARTERS, SITE, WHY } from "../data/isdic.js";
 import { askUrl, go } from "../router.js";
 
 export const DOMAIN_ICONS = { cyber: Shield, aiml: Brain, cloud: Cloud, dev: Code };
 
 const TOOLS = [
-  { to: "/assistant", icon: Bot, title: "Ask the assistant", text: "Grounded answers from ISDIC's own content, with a source link for every claim." },
-  { to: "/search", icon: Search, title: "Community search", text: "“Beginner cyber events in Pune” becomes filters plus a semantic search over members and events." },
-  { to: "/path", icon: Route, title: "Learning path", text: "Tell us your goal and what you know; get a roadmap through the curriculum in prerequisite order." },
-  { to: "/quiz", icon: ListChecks, title: "Skill quiz", text: "Five questions from your track's curriculum to check if you're ready for the next level." },
-  { to: "/projects", icon: Hammer, title: "Project ideas", text: "Portfolio projects that use your track's tools, sized to your level and interests." },
-  { to: "/resume", icon: FileText, title: "Resume check", text: "Upload your resume to find your best-fit domain and level, and the skills you still need." },
-  { to: "/for-you", icon: Users, title: "For you", text: "Peers, events and curriculum picked for your profile, each with a reason." },
+  { to: "/assistant", icon: Bot, title: "Ask the assistant", text: "Answers from ISDIC's own pages, with the source of every claim." },
+  { to: "/search", icon: Search, title: "Search the community", text: "Type “beginner cyber events in Pune next month” and get matching members and events." },
+  { to: "/path", icon: Route, title: "Plan your learning path", text: "A roadmap through your track's curriculum that skips what you already know." },
+  { to: "/quiz", icon: ListChecks, title: "Take a skill quiz", text: "Five questions from your level's curriculum, with explanations." },
+  { to: "/projects", icon: Hammer, title: "Find project ideas", text: "Portfolio projects that use your track's tools and fit your level." },
+  { to: "/resume", icon: FileText, title: "Check your resume", text: "See your best-fit domain and level, and the skills to build next." },
+  { to: "/for-you", icon: Users, title: "See who and what to meet", text: "Peers, events and modules picked for your profile, each with the reason." },
 ];
 
-const SUGGESTIONS = ["What is ISDIC?", "Is ISDIC free for students?", "How do I join the Pune chapter?", "What does the cloud track cover?"];
+const SUGGESTIONS = ["Is ISDIC free for students?", "How do I join the Pune chapter?", "What does the cloud track cover?"];
+
+// Domain keys used in QUARTERS rows, mapped to the domain records
+const QUARTER_KEYS = { Cyber: "cyber", "AI & ML": "aiml", Cloud: "cloud", Dev: "dev" };
+
+function Specimen() {
+  return (
+    <figure className="specimen" aria-label="Example of a sourced answer">
+      <figcaption className="specimen-q">What is ISDIC and who is it for?</figcaption>
+      <p className="specimen-a">
+        <mark>ISDIC sets up free skill development centres inside partner colleges</mark>
+        <sup className="cite static">1</sup>, focusing on tier-2 and tier-3 cities. Students join one of four
+        communities and <mark>follow a year-long plan with three levels</mark><sup className="cite static">2</sup>.
+      </p>
+      <ol className="specimen-sources">
+        <li><span>Skill-as-a-Service</span><small>isdic.in</small></li>
+        <li><span>Community curriculum</span><small>isdic.in/curriculum</small></li>
+      </ol>
+      <p className="specimen-note">
+        Questions the sources can't answer are passed to the ISDIC team instead of getting a guess.
+      </p>
+    </figure>
+  );
+}
 
 function Hero() {
   const [q, setQ] = useState("");
@@ -26,43 +48,25 @@ function Hero() {
   return (
     <section className="hero">
       <div className="container hero-grid">
-        <div>
-          <p className="eyebrow">Industry Skill Development &amp; Innovation Cell</p>
-          <h1>Industry-ready skills, <em>built inside the campus.</em></h1>
+        <div className="hero-copy">
+          <p className="hero-org">Industry Skill Development &amp; Innovation Cell</p>
+          <h1>Ask anything about ISDIC. Every answer shows its source.</h1>
           <p className="lead">
-            ISDIC embeds skill development centres inside colleges and runs community chapters across
-            cybersecurity, AI &amp; ML, cloud &amp; DevOps and software development. Ask anything about it.
+            Domains, levels, events, chapters, how to join. The assistant reads ISDIC's own pages and community
+            records, and tells you where each fact came from.
           </p>
           <form className="ask-box" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
-            <Bot size={20} className="ask-icon" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask about domains, levels, events, chapters…" />
-            <button aria-label="Ask"><Send size={18} /></button>
+            <label htmlFor="hero-ask" className="sr-only">Your question</label>
+            <input id="hero-ask" value={q} onChange={(e) => setQ(e.target.value)}
+              placeholder="Ask about domains, levels, events or chapters" />
+            <button type="submit" disabled={!q.trim()}><Send size={17} /> Ask</button>
           </form>
-          <div className="chips">
-            {SUGGESTIONS.map((s) => <button key={s} className="chip" onClick={() => ask(s)}>{s}</button>)}
+          <div className="suggest">
+            <span className="muted small">Try</span>
+            {SUGGESTIONS.map((s) => <button key={s} type="button" className="chip" onClick={() => ask(s)}>{s}</button>)}
           </div>
         </div>
-        <aside className="hero-card">
-          <p className="eyebrow">Flagship events</p>
-          <h3>One headline event per domain, every year</h3>
-          <ul className="flagship-list">
-            {DOMAINS.map((d) => {
-              const Icon = DOMAIN_ICONS[d.id];
-              return (
-                <li key={d.id} style={{ "--c": d.color }}>
-                  <span className="domain-icon sm"><Icon size={16} /></span>
-                  <a href={`#/domains/${d.id}`}><b>{d.flagship.name}</b><small>{d.community}</small></a>
-                </li>
-              );
-            })}
-          </ul>
-          <a href="#/search" className="more">Find events near you <ArrowRight size={14} /></a>
-        </aside>
-      </div>
-      <div className="container stats-strip">
-        {STATS.map((s) => (
-          <div key={s.label}><b>{s.value}</b><span>{s.label}</span></div>
-        ))}
+        <Specimen />
       </div>
     </section>
   );
@@ -74,42 +78,44 @@ export default function Home() {
       <Hero />
 
       <section className="section">
-        <div className="container">
+        <div className="container split">
           <div className="section-head">
-            <p className="eyebrow">AI tools</p>
-            <h2>One platform for every member</h2>
-            <p className="lead">Built on retrieval-augmented generation (RAG) over ISDIC's own content, with a source for every answer.</p>
+            <h2>What you can do here</h2>
+            <p className="lead">Every tool reads the same ISDIC knowledge base, so a learning path, a quiz and an answer all agree with the curriculum.</p>
           </div>
-          <div className="tool-grid">
+          <ul className="tool-index">
             {TOOLS.map(({ to, icon: Icon, title, text }) => (
-              <a key={to} href={`#${to}`} className="tool-card">
-                <span className="tool-icon"><Icon size={20} /></span>
-                <h3>{title}</h3>
-                <p>{text}</p>
-                <span className="more">Open <ArrowRight size={14} /></span>
-              </a>
+              <li key={to}>
+                <a href={`#${to}`}>
+                  <Icon size={20} aria-hidden="true" />
+                  <span><b>{title}</b><span className="muted">{text}</span></span>
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
       <section className="section alt">
         <div className="container">
           <div className="section-head">
-            <p className="eyebrow">Core domains</p>
-            <h2>Pick your community. Build your expertise.</h2>
-            <p className="lead">Four tracks designed around how the industry actually works, each with a published year-long plan.</p>
+            <h2>Four domain communities</h2>
+            <p className="lead">Each runs a published year: three levels, a flagship event and defined outcomes.</p>
           </div>
           <div className="domain-grid">
             {DOMAINS.map((d) => {
               const Icon = DOMAIN_ICONS[d.id];
               return (
                 <a key={d.id} href={`#/domains/${d.id}`} className="domain-card" style={{ "--c": d.color }}>
-                  <span className="domain-icon"><Icon size={22} /></span>
-                  <h3>{d.community}</h3>
+                  <span className="domain-title-row">
+                    <span className="domain-icon"><Icon size={20} /></span>
+                    <h3>{d.community}</h3>
+                  </span>
                   <p>{d.tagline}</p>
-                  <div className="chips">{d.highlights.map((h) => <span key={h} className="chip static">{h}</span>)}</div>
-                  <span className="more">See the year's plan <ArrowRight size={14} /></span>
+                  <ol className="level-steps" aria-label="Levels">
+                    {d.levels.map((l) => <li key={l.name}><b>{l.name}</b><small>{l.months}</small></li>)}
+                  </ol>
+                  <span className="more">See the year's plan</span>
                 </a>
               );
             })}
@@ -120,18 +126,13 @@ export default function Home() {
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <p className="eyebrow">The model</p>
-            <h2>Built for scale. Designed for impact.</h2>
+            <h2>How a college joins</h2>
           </div>
-          <div className="steps-grid">
-            {MODEL_STEPS.map((s, i) => (
-              <div key={s.title} className="step-card">
-                <span className="step-num">0{i + 1}</span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </div>
+          <ol className="timeline">
+            {MODEL_STEPS.map((s) => (
+              <li key={s.title}><h3>{s.title}</h3><p className="muted">{s.text}</p></li>
             ))}
-          </div>
+          </ol>
           <div className="why-grid">
             {WHY.map((w) => (
               <div key={w.title}><h4>{w.title}</h4><p className="muted">{w.text}</p></div>
@@ -143,22 +144,26 @@ export default function Home() {
       <section className="section alt">
         <div className="container">
           <div className="section-head">
-            <p className="eyebrow"><CalendarDays size={14} /> Annual calendar</p>
             <h2>What runs across the year</h2>
-            <p className="lead">The published plan every chapter works to, quarter by quarter, ending in a cross-domain demo day.</p>
+            <p className="lead">The plan every chapter works to, quarter by quarter.</p>
           </div>
-          <div className="quarter-grid">
-            {QUARTERS.map((q) => (
-              <div key={q.name} className="quarter">
-                <h3>{q.name}</h3>
-                <p className="muted small">{q.months}</p>
-                <ul>
-                  {q.items.map(([dom, item]) => (
-                    <li key={dom}><span className={`dot dot-${dom.split(" ")[0].toLowerCase()}`} /> <b>{dom}</b> {item}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <div className="table-scroll">
+            <table className="year-table">
+              <thead>
+                <tr><th scope="col">Domain</th>{QUARTERS.map((q) => <th scope="col" key={q.name}>{q.name}<small>{q.months}</small></th>)}</tr>
+              </thead>
+              <tbody>
+                {QUARTERS[0].items.map(([dom]) => {
+                  const d = DOMAINS.find((x) => x.id === QUARTER_KEYS[dom]);
+                  return (
+                    <tr key={dom} style={{ "--c": d?.color }}>
+                      <th scope="row"><a href={`#/domains/${d?.id}`}>{d?.name || dom}</a></th>
+                      {QUARTERS.map((q) => <td key={q.name}>{q.items.find(([k]) => k === dom)?.[1]}</td>)}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -166,31 +171,29 @@ export default function Home() {
       <section className="section">
         <div className="container two-col">
           <div>
-            <p className="eyebrow"><MapPin size={14} /> Community chapters</p>
-            <h2>Find your city</h2>
+            <h2><MapPin size={22} aria-hidden="true" className="h-icon" /> Chapters</h2>
             <div className="chapter-active">
               <span className="pill live">Active</span>
               <h3>{CHAPTERS.active.city} Tech Chapter</h3>
-              <p className="muted small">{CHAPTERS.active.city}, {CHAPTERS.active.state} · Chapter lead: {CHAPTERS.active.lead}</p>
+              <p className="muted small">{CHAPTERS.active.city}, {CHAPTERS.active.state}. Chapter lead: {CHAPTERS.active.lead}</p>
               <p>{CHAPTERS.active.text}</p>
-              <a className="btn ghost" href={askUrl("How do I join the Pune chapter?")}>How do I join? <ArrowRight size={14} /></a>
+              <a className="btn ghost" href={askUrl("How do I join the Pune chapter?")}>Ask how to join</a>
             </div>
-            <p className="muted small planned-label">Planned chapters</p>
+            <p className="muted small planned-label">Planned next</p>
             <div className="chips">
-              {CHAPTERS.planned.map(([c, s]) => <span key={c} className="chip static">{c} · {s}</span>)}
+              {CHAPTERS.planned.map(([c, s]) => <span key={c} className="chip static">{c}, {s}</span>)}
             </div>
           </div>
           <div>
-            <p className="eyebrow"><Building2 size={14} /> Industry leaders</p>
-            <h2>Guided by practitioners</h2>
-            <div className="leader-grid">
+            <h2>Industry advisors</h2>
+            <ul className="leader-grid">
               {LEADERS.map((l) => (
-                <div key={l.name} className="leader">
-                  <span className="avatar">{l.name.split(" ").map((p) => p[0]).join("")}</span>
+                <li key={l.name} className="leader">
+                  <span className="avatar" aria-hidden="true">{l.name.split(" ").map((p) => p[0]).join("")}</span>
                   <div><b>{l.name}</b><p className="small muted">{l.role}</p><p className="small">{l.area}</p></div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
       </section>
@@ -204,7 +207,7 @@ export default function Home() {
             </div>
             <div className="cta-actions">
               <a className="btn light" href={`${SITE}/get-involved`} target="_blank" rel="noreferrer">Get involved <ExternalLink size={14} /></a>
-              <a className="btn outline-light" href={askUrl("How can my college partner with ISDIC?")}>Ask how it works</a>
+              <a className="btn outline-light" href={askUrl("How can my college partner with ISDIC?")}>Ask how partnering works</a>
             </div>
           </div>
         </div>
