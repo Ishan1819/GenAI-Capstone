@@ -91,7 +91,8 @@ export default function Chat({ initialQuestion = "", compact = false }) {
         followups: res.followups, queued: !res.answered }]);
     } catch (e) {
       setMessages((m) => [...m, { role: "bot", answered: false,
-        text: `The assistant couldn't reply (${e.message}). Check that the backend is running, then ask again.` }]);
+        text: /usage limit/.test(e.message) ? e.message
+          : `The assistant couldn't be reached (${e.message}). Check your connection, then ask again.` }]);
     } finally {
       setBusy(false);
     }

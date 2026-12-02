@@ -83,8 +83,9 @@ def chat(messages: list[dict], temperature: float = 0.2, max_tokens: int = 4000,
             last_problem = f"rate limited: {getattr(e, 'message', e)}"
             wait = _retry_after(e, delay)
             if wait > config.LLM_MAX_WAIT:  # e.g. a daily token limit: waiting would outlast the request
-                raise RuntimeError(f"The LLM provider is rate-limiting this API key; try again in about "
-                                   f"{max(1, round(wait / 60))} min ({last_problem})")
+                print(f"    LLM rate limit, provider asks to wait {wait:.0f}s: {last_problem}")  # details stay in logs
+                raise RuntimeError(f"The assistant has reached its usage limit for now. Please try again in about "
+                                   f"{max(1, round(wait / 60))} minutes.")
             delay = max(delay, wait)
         except RuntimeError:  # configuration problem (e.g. no API key): retrying won't help
             raise
