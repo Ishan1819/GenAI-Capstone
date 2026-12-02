@@ -39,6 +39,9 @@ LLM_REASONING_EFFORT = os.getenv("LLM_REASONING_EFFORT", "low")
 LLM_JSON_MODE = os.getenv("LLM_JSON_MODE", "true").lower() == "true"
 # Seconds to wait for one reply; local models on a CPU can be slow
 LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "600"))
+# Longest wait (s) the LLM layer accepts when a provider says "rate limited, retry in N s". Longer waits fail at once
+# with HTTP 503 instead; keep this well under the platform's request limit when serverless (Vercel: 300 s).
+LLM_MAX_WAIT = float(os.getenv("LLM_MAX_WAIT", "600"))
 # Evaluation judge (scripts/evaluate.py). Empty = same provider/model as the generator.
 # E.g. generate with local Ollama but judge with Groq gpt-oss-20b, as in the report.
 JUDGE_BASE_URL = os.getenv("JUDGE_BASE_URL", "")

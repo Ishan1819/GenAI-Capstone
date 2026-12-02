@@ -81,7 +81,11 @@ def chat(messages: list[dict], temperature: float = 0.2, max_tokens: int = 4000,
                                "backend/.env (LLM_API_KEY)")
         except RateLimitError as e:
             last_problem = f"rate limited: {getattr(e, 'message', e)}"
-            delay = max(delay, _retry_after(e, delay))
+            wait = _retry_after(e, delay)
+            if wait > config.LLM_MAX_WAIT:  # e.g. a daily token limit: waiting would outlast the request
+                raise RuntimeError(f"The LLM provider is rate-limiting this API key; try again in about "
+                                   f"{max(1, round(wait / 60))} min ({last_problem})")
+            delay = max(delay, wait)
         except RuntimeError:  # configuration problem (e.g. no API key): retrying won't help
             raise
         except APIConnectionError as e:  # endpoint unreachable or timed out (TC15)
